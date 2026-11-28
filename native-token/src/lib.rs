@@ -99,4 +99,18 @@ mod tests {
         assert_eq!(None, sol_str_to_lamports("0.12345678é"));
         assert_eq!(None, sol_str_to_lamports("0.1234567€"));
     }
+
+    #[test]
+    fn test_sol_str_to_lamports_invalid_whole() {
+        // Signs are not digits in the whole part either, error
+        assert_eq!(None, sol_str_to_lamports("+1"));
+        assert_eq!(None, sol_str_to_lamports("+1.5"));
+        assert_eq!(None, sol_str_to_lamports("+.5"));
+        // Empty input is not an amount, error
+        assert_eq!(None, sol_str_to_lamports(""));
+        assert_eq!(None, sol_str_to_lamports("."));
+        // Unchanged: a bare fraction or a bare whole number still parses
+        assert_eq!(500_000_000, sol_str_to_lamports(".5").unwrap());
+        assert_eq!(5_000_000_000, sol_str_to_lamports("5.").unwrap());
+    }
 }
