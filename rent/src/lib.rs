@@ -259,6 +259,19 @@ mod tests {
         assert_eq!(2f64.to_le_bytes(), CURRENT_EXEMPTION_THRESHOLD);
     }
 
+    #[test]
+    #[allow(deprecated)]
+    fn try_minimum_balance_custom_threshold_overflow_returns_none() {
+        // 3.0 is neither special-cased threshold, so try_minimum_balance does
+        // not range-check lamports_per_byte for it.
+        let rent = Rent {
+            lamports_per_byte: 1u64 << 60,
+            exemption_threshold: 3.0f64.to_le_bytes(),
+            burn_percent: 50,
+        };
+        assert_eq!(rent.try_minimum_balance(0), None);
+    }
+
     proptest! {
         #[test]
         fn test_minimum_balance(bytes in 0usize..=MAX_PERMITTED_DATA_LENGTH as usize) {
